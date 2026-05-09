@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "readings": {
+      ".read": true,
+      ".write": false,
+      "$deviceId": {
+        ".indexOn": ["timestamp"]
+      }
+    }
+  }
+}

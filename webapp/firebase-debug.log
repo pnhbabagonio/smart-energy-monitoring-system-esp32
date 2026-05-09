@@ -1,0 +1,290 @@
+[debug] [2026-05-05T14:17:17.581Z] ----------------------------------------------------------------------
+[debug] [2026-05-05T14:17:17.584Z] Command:       D:\nodejs\node.exe C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js init
+[debug] [2026-05-05T14:17:17.585Z] CLI Version:   15.16.0
+[debug] [2026-05-05T14:17:17.585Z] Platform:      win32
+[debug] [2026-05-05T14:17:17.585Z] Node Version:  v22.12.0
+[debug] [2026-05-05T14:17:17.585Z] Time:          Tue May 05 2026 22:17:17 GMT+0800 (Philippine Standard Time)
+[debug] [2026-05-05T14:17:17.585Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-05-05T14:17:17.587Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  D:\iot-project\smart-energy-monitor\webapp
+
+Before we get started, keep in mind:
+
+  * You are initializing within an existing Firebase project directory
+
+[debug] [2026-05-05T14:18:01.320Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2026-05-05T14:18:01.321Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[info] 
+=== Project Setup
+[info] 
+[info] First, let's associate this project directory with a Firebase project.
+[info] You can create multiple project aliases by running firebase use --add, 
+[info] 
+[debug] [2026-05-05T14:23:03.571Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-05T14:23:03.571Z] > authorizing via signed-in user (crissostomosimoun@gmail.com)
+[debug] [2026-05-05T14:23:03.572Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:03.572Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:03.572Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:23:03.573Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:23:03.573Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:03.965Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:23:03.965Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:03.966Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 [none]
+[debug] [2026-05-05T14:23:04.560Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 401
+[debug] [2026-05-05T14:23:04.561Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED"}}
+[debug] [2026-05-05T14:23:04.561Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-05-05T14:23:04.561Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:04.561Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:04.561Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:23:04.562Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:23:04.562Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:04.661Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:23:04.661Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:04.663Z] Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-05-05T14:23:05.194Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+    at responseToError (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\responseToError.js:53:12)
+    at RetryOperation._fn (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\apiv2.js:333:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: Failed to get Firebase project smart-energy-monitoring-5d3f5. Please make sure the project exists and your account has permission to access it.
+[debug] [2026-05-05T14:23:23.346Z] ----------------------------------------------------------------------
+[debug] [2026-05-05T14:23:23.348Z] Command:       D:\nodejs\node.exe C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js init
+[debug] [2026-05-05T14:23:23.349Z] CLI Version:   15.16.0
+[debug] [2026-05-05T14:23:23.349Z] Platform:      win32
+[debug] [2026-05-05T14:23:23.349Z] Node Version:  v22.12.0
+[debug] [2026-05-05T14:23:23.349Z] Time:          Tue May 05 2026 22:23:23 GMT+0800 (Philippine Standard Time)
+[debug] [2026-05-05T14:23:23.349Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  D:\iot-project\smart-energy-monitor\webapp
+
+Before we get started, keep in mind:
+
+  * You are initializing within an existing Firebase project directory
+
+[info] 
+=== Project Setup
+[info] 
+[info] First, let's associate this project directory with a Firebase project.
+[info] You can create multiple project aliases by running firebase use --add, 
+[info] 
+[debug] [2026-05-05T14:23:50.828Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-05T14:23:50.828Z] > authorizing via signed-in user (crissostomosimoun@gmail.com)
+[debug] [2026-05-05T14:23:50.829Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:50.829Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:50.830Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:23:50.831Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:23:50.831Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:51.135Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:23:51.135Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:51.135Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 [none]
+[debug] [2026-05-05T14:23:51.771Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 401
+[debug] [2026-05-05T14:23:51.771Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED"}}
+[debug] [2026-05-05T14:23:51.771Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-05-05T14:23:51.771Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:51.771Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:23:51.771Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:23:51.772Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:23:51.772Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:51.877Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:23:51.877Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:23:51.879Z] Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-05-05T14:23:52.237Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+    at responseToError (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\responseToError.js:53:12)
+    at RetryOperation._fn (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\apiv2.js:333:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: Failed to get Firebase project smart-energy-monitoring-5d3f5. Please make sure the project exists and your account has permission to access it.
+[debug] [2026-05-05T14:24:17.680Z] ----------------------------------------------------------------------
+[debug] [2026-05-05T14:24:17.682Z] Command:       D:\nodejs\node.exe C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js init
+[debug] [2026-05-05T14:24:17.682Z] CLI Version:   15.16.0
+[debug] [2026-05-05T14:24:17.682Z] Platform:      win32
+[debug] [2026-05-05T14:24:17.682Z] Node Version:  v22.12.0
+[debug] [2026-05-05T14:24:17.683Z] Time:          Tue May 05 2026 22:24:17 GMT+0800 (Philippine Standard Time)
+[debug] [2026-05-05T14:24:17.683Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  D:\iot-project\smart-energy-monitor\webapp
+
+Before we get started, keep in mind:
+
+  * You are initializing within an existing Firebase project directory
+
+[info] 
+=== Project Setup
+[info] 
+[info] First, let's associate this project directory with a Firebase project.
+[info] You can create multiple project aliases by running firebase use --add, 
+[info] 
+[debug] [2026-05-05T14:25:33.498Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-05T14:25:33.498Z] > authorizing via signed-in user (crissostomosimoun@gmail.com)
+[debug] [2026-05-05T14:25:33.499Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:33.499Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:33.499Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:25:33.501Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:25:33.501Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:33.927Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:25:33.927Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:33.928Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 [none]
+[debug] [2026-05-05T14:25:34.625Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 401
+[debug] [2026-05-05T14:25:34.625Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED"}}
+[debug] [2026-05-05T14:25:34.625Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-05-05T14:25:34.625Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:34.625Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:34.625Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:25:34.626Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:25:34.627Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:34.728Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:25:34.729Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:34.730Z] Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-05-05T14:25:35.158Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+    at responseToError (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\responseToError.js:53:12)
+    at RetryOperation._fn (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\apiv2.js:333:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: Failed to get Firebase project smart-energy-monitoring-5d3f5. Please make sure the project exists and your account has permission to access it.
+[debug] [2026-05-05T14:25:39.643Z] ----------------------------------------------------------------------
+[debug] [2026-05-05T14:25:39.645Z] Command:       D:\nodejs\node.exe C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js init hosting
+[debug] [2026-05-05T14:25:39.646Z] CLI Version:   15.16.0
+[debug] [2026-05-05T14:25:39.646Z] Platform:      win32
+[debug] [2026-05-05T14:25:39.646Z] Node Version:  v22.12.0
+[debug] [2026-05-05T14:25:39.646Z] Time:          Tue May 05 2026 22:25:39 GMT+0800 (Philippine Standard Time)
+[debug] [2026-05-05T14:25:39.646Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  D:\iot-project\smart-energy-monitor\webapp
+
+Before we get started, keep in mind:
+
+  * You are initializing within an existing Firebase project directory
+
+[info] 
+=== Project Setup
+[info] 
+[info] First, let's associate this project directory with a Firebase project.
+[info] You can create multiple project aliases by running firebase use --add, 
+[info] 
+[debug] [2026-05-05T14:25:44.957Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-05T14:25:44.957Z] > authorizing via signed-in user (crissostomosimoun@gmail.com)
+[debug] [2026-05-05T14:25:44.958Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:44.958Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:44.958Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:25:44.960Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:25:44.960Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:45.236Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:25:45.236Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:45.236Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 [none]
+[debug] [2026-05-05T14:25:45.518Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 401
+[debug] [2026-05-05T14:25:45.518Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED"}}
+[debug] [2026-05-05T14:25:45.518Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-05-05T14:25:45.519Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:45.519Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-05T14:25:45.519Z] > refreshing access token with scopes: []
+[debug] [2026-05-05T14:25:45.519Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-05T14:25:45.519Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:45.607Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-05T14:25:45.607Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-05T14:25:45.608Z] Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-05-05T14:25:45.883Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+    at responseToError (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\responseToError.js:53:12)
+    at RetryOperation._fn (C:\Users\EPOY\AppData\Roaming\npm\node_modules\firebase-tools\lib\apiv2.js:333:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: Failed to get Firebase project smart-energy-monitoring-5d3f5. Please make sure the project exists and your account has permission to access it.
+[debug] [2026-05-08T09:10:43.056Z] ----------------------------------------------------------------------
+[debug] [2026-05-08T09:10:43.069Z] Command:       D:\nodejs\node.exe D:\iot-project\smart-energy-monitor\webapp\node_modules\firebase-tools\lib\bin\firebase.js deploy --only database
+[debug] [2026-05-08T09:10:43.069Z] CLI Version:   13.35.1
+[debug] [2026-05-08T09:10:43.069Z] Platform:      win32
+[debug] [2026-05-08T09:10:43.069Z] Node Version:  v22.12.0
+[debug] [2026-05-08T09:10:43.070Z] Time:          Fri May 08 2026 17:10:43 GMT+0800 (Philippine Standard Time)
+[debug] [2026-05-08T09:10:43.070Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-05-08T09:10:43.092Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2026-05-08T09:10:43.331Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T09:10:43.331Z] > authorizing via signed-in user (crissostomosimoun@gmail.com)
+[debug] [2026-05-08T09:10:43.332Z] [iam] checking project smart-energy-monitoring-5d3f5 for permissions ["firebase.projects.get","firebasedatabase.instances.update"]
+[debug] [2026-05-08T09:10:43.333Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:43.334Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:43.334Z] > refreshing access token with scopes: []
+[debug] [2026-05-08T09:10:43.336Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-08T09:10:43.336Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:43.638Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-08T09:10:43.638Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:43.638Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/smart-energy-monitoring-5d3f5:testIamPermissions [none]
+[debug] [2026-05-08T09:10:43.639Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/smart-energy-monitoring-5d3f5:testIamPermissions x-goog-quota-user=projects/smart-energy-monitoring-5d3f5
+[debug] [2026-05-08T09:10:43.639Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/smart-energy-monitoring-5d3f5:testIamPermissions {"permissions":["firebase.projects.get","firebasedatabase.instances.update"]}
+[debug] [2026-05-08T09:10:43.997Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2026-05-08T09:10:43.998Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[debug] [2026-05-08T09:10:44.699Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/smart-energy-monitoring-5d3f5:testIamPermissions 401
+[debug] [2026-05-08T09:10:44.700Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/smart-energy-monitoring-5d3f5:testIamPermissions {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"ACCESS_TOKEN_TYPE_UNSUPPORTED","metadata":{"method":"google.cloudresourcemanager.v1.Projects.TestIamPermissions","service":"cloudresourcemanager.googleapis.com"}}]}}
+[debug] [2026-05-08T09:10:44.700Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-05-08T09:10:44.701Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:44.701Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:44.701Z] > refreshing access token with scopes: []
+[debug] [2026-05-08T09:10:44.703Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-08T09:10:44.703Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:44.791Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-08T09:10:44.791Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:44.793Z] [iam] error while checking permissions, command may fail: Request to https://cloudresourcemanager.googleapis.com/v1/projects/smart-energy-monitoring-5d3f5:testIamPermissions had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-05-08T09:10:44.793Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:44.793Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:44.794Z] > refreshing access token with scopes: []
+[debug] [2026-05-08T09:10:44.794Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-08T09:10:44.794Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:44.942Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-08T09:10:44.942Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:44.943Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 [none]
+[debug] [2026-05-08T09:10:45.624Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 401
+[debug] [2026-05-08T09:10:45.624Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED"}}
+[debug] [2026-05-08T09:10:45.624Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-05-08T09:10:45.625Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:45.625Z] Checked if tokens are valid: false, expires at: 1745253540439
+[debug] [2026-05-08T09:10:45.625Z] > refreshing access token with scopes: []
+[debug] [2026-05-08T09:10:45.626Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-05-08T09:10:45.626Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:45.714Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-05-08T09:10:45.715Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-05-08T09:10:45.715Z] Request to https://firebase.googleapis.com/v1beta1/projects/smart-energy-monitoring-5d3f5 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-05-08T09:10:46.023Z] FirebaseError: Failed to get Firebase project smart-energy-monitoring-5d3f5. Please make sure the project exists and your account has permission to access it.
+    at getFirebaseProject (D:\iot-project\smart-energy-monitor\webapp\node_modules\firebase-tools\lib\management\projects.js:345:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async getDefaultDatabaseInstance (D:\iot-project\smart-energy-monitor\webapp\node_modules\firebase-tools\lib\getDefaultDatabaseInstance.js:7:28)
+    at async requireDatabaseInstance (D:\iot-project\smart-energy-monitor\webapp\node_modules\firebase-tools\lib\requireDatabaseInstance.js:14:20)
+    at async Object.fn (D:\iot-project\smart-energy-monitor\webapp\node_modules\firebase-tools\lib\commands\deploy.js:106:9)
+    at async D:\iot-project\smart-energy-monitor\webapp\node_modules\firebase-tools\lib\command.js:241:17
+[error] 
+[error] Error: Failed to get details for project: smart-energy-monitoring-5d3f5.

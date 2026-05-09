@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Energy Monitor — Group 4</title>
+
+  <!-- modern-normalize before custom styles -->
+  <script type="module" crossorigin src="/assets/index-fUQ4GcxE.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-C9WPCk8h.css">
+</head>
+<body>
+
+  <!-- ── NAVBAR ─────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="navbar__brand">
+      <span class="navbar__icon">⚡</span>
+      <span class="navbar__title">Smart Energy Monitor</span>
+      <span class="navbar__sub">Group 4 · USM CS18a</span>
+    </div>
+    <div id="system-status" class="system-status">
+      <span class="status-dot status-dot--offline" id="status-dot"></span>
+      <span id="status-label">Offline</span>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ── SENSOR TILES (FR-W01 to FR-W03) ──────────── -->
+    <section class="tiles-grid" aria-label="Sensor readings">
+
+      <article class="tile" id="tile-temperature">
+        <header class="tile__header">
+          <span class="tile__icon">🌡️</span>
+          <h2 class="tile__label">Temperature</h2>
+        </header>
+        <p class="tile__value" id="val-temperature">—</p>
+        <span class="tile__unit">°C</span>
+        <span class="badge" id="badge-temperature">—</span>
+      </article>
+
+      <article class="tile" id="tile-humidity">
+        <header class="tile__header">
+          <span class="tile__icon">💧</span>
+          <h2 class="tile__label">Humidity</h2>
+        </header>
+        <p class="tile__value" id="val-humidity">—</p>
+        <span class="tile__unit">%</span>
+        <span class="badge" id="badge-humidity">—</span>
+      </article>
+
+      <article class="tile" id="tile-light">
+        <header class="tile__header">
+          <span class="tile__icon">☀️</span>
+          <h2 class="tile__label">Light Level</h2>
+        </header>
+        <p class="tile__value" id="val-light">—</p>
+        <span class="tile__unit">/ 1023</span>
+        <span class="badge" id="badge-light">—</span>
+      </article>
+
+      <article class="tile" id="tile-sound">
+        <header class="tile__header">
+          <span class="tile__icon">🔊</span>
+          <h2 class="tile__label">Sound Level</h2>
+        </header>
+        <p class="tile__value" id="val-sound">—</p>
+        <span class="tile__unit">ADC</span>
+        <span class="badge" id="badge-sound">—</span>
+      </article>
+
+    </section>
+
+    <!-- ── ACTUATOR STATUS (FR-W04) ─────────────────── -->
+    <section class="actuator-bar" aria-label="Actuator status">
+      <div class="actuator" id="actuator-fan">
+        <span class="actuator__icon">🌀</span>
+        <span class="actuator__label">Fan</span>
+        <span class="actuator__state" id="fan-state">OFF</span>
+      </div>
+      <div class="actuator" id="actuator-light">
+        <span class="actuator__icon">💡</span>
+        <span class="actuator__label">Light</span>
+        <span class="actuator__state" id="light-state">OFF</span>
+      </div>
+      <div class="actuator">
+        <span class="actuator__icon">🕐</span>
+        <span class="actuator__label">Last Update</span>
+        <span class="actuator__state" id="last-update">—</span>
+      </div>
+    </section>
+
+    <!-- ── ALERTS PANEL (FR-W08, FR-W09) ────────────── -->
+    <section class="alerts-panel" aria-label="Active alerts">
+      <h2 class="section-title">⚠️ Alerts</h2>
+      <div id="alerts-list" class="alerts-list">
+        <p class="alerts-empty" id="alerts-empty">No active alerts.</p>
+      </div>
+    </section>
+
+    <!-- ── CHARTS (FR-W05, FR-W06) ──────────────────── -->
+    <section class="charts-section" aria-label="Historical charts">
+      <div class="charts-header">
+        <h2 class="section-title">📈 Historical Data</h2>
+        <div class="time-range-selector" role="group" aria-label="Time range">
+          <button class="range-btn range-btn--active" data-range="1h">1 h</button>
+          <button class="range-btn" data-range="6h">6 h</button>
+          <button class="range-btn" data-range="24h">24 h</button>
+        </div>
+      </div>
+
+      <div class="chart-panels">
+        <div class="chart-panel">
+          <h3 class="chart-title">Temperature &amp; Humidity</h3>
+          <canvas id="chart-line" role="img" aria-label="Temperature and humidity over time"></canvas>
+        </div>
+        <div class="chart-panel">
+          <h3 class="chart-title">Light Level</h3>
+          <canvas id="chart-bar" role="img" aria-label="Light level readings"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HISTORICAL DATA TABLE ─────────────────────── -->
+    <section class="table-section" aria-label="Historical readings table">
+      <div class="table-header">
+        <h2 class="section-title">📋 Readings Log</h2>
+        <input
+          type="search"
+          id="table-search"
+          class="table-search"
+          placeholder="Search readings…"
+          aria-label="Search readings"
+        />
+      </div>
+      <div class="table-wrapper">
+        <table class="readings-table" id="readings-table">
+          <thead>
+            <tr>
+              <th scope="col">Timestamp</th>
+              <th scope="col">Temp (°C)</th>
+              <th scope="col">Humidity (%)</th>
+              <th scope="col">Light</th>
+              <th scope="col">Sound</th>
+              <th scope="col">Fan</th>
+              <th scope="col">Light Act.</th>
+              <th scope="col">Alert</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr><td colspan="8" class="table-empty">No data yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Smart Energy Monitoring &amp; Automation System — CS18a IoT · USM Group 4 · SRS v1.0</p>
+  </footer>
+
+  <!-- Module entry point -->
+</body>
+</html>
