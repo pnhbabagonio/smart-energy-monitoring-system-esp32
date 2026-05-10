@@ -9,7 +9,7 @@ An ESP32-based IoT prototype that monitors room temperature, humidity, ambient l
 | DHT11, LDR, and sound sensor integration | Implemented | `firmware/src/main.cpp` reads DHT11, LDR ADC, and sound ADC values. |
 | Firebase REST upload with timestamp and device ID | Implemented | ESP32 posts to `/readings/esp32_group4` with `device_id` and ISO timestamp. |
 | Responsive live web dashboard | Implemented | `webapp/src/dashboard.js`, `webapp/src/style.css`. |
-| Historical line and bar charts | Implemented | `webapp/src/charts.js` renders temperature/humidity line charts and light bar charts. |
+| Historical line and bar charts | Implemented | `webapp/src/charts.js` renders temperature/humidity, light, and sound charts. |
 | Buzzer and dashboard threshold alerts | Implemented | Firmware creates warning/critical alerts for temperature, humidity, low light, loud sound, and vacant-room silence. |
 | LCD1602 local monitoring | Implemented | LCD shows temperature, humidity, light, sound, and occupancy marker even without Wi-Fi. |
 | Project documentation | Added | See this README and `docs/system-documentation.md`. Capture final screenshots in `docs/screenshots/`. |

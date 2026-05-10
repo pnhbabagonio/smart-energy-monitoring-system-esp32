@@ -147,6 +147,7 @@ Dashboard features:
 - Real-time alert banners.
 - Temperature/humidity line chart.
 - Light-level bar chart.
+- Sound activity line chart.
 - Historical readings table.
 - Mobile responsive layout.
 

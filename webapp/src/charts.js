@@ -19,6 +19,7 @@ let currentRange = '1h';
 
 let lineChart = null;
 let barChart = null;
+let soundChart = null;
 
 function buildLineChart(labels, tempData, humData) {
   const ctx = document.getElementById('chart-line')?.getContext('2d');
@@ -142,6 +143,60 @@ function buildBarChart(labels, lightData) {
   });
 }
 
+function buildSoundChart(labels, soundData) {
+  const ctx = document.getElementById('chart-sound')?.getContext('2d');
+  if (!ctx) return;
+  if (soundChart) soundChart.destroy();
+
+  soundChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Sound Level (ADC)',
+          data: soundData,
+          borderColor: '#7c3aed',
+          backgroundColor: 'rgba(124, 58, 237, 0.1)',
+          fill: true,
+          tension: 0.28,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true },
+        },
+        tooltip: {
+          callbacks: {
+            title: (items) => new Date(items[0].parsed.x).toLocaleString(),
+          },
+        },
+      },
+      scales: {
+        x: {
+          type: 'time',
+          grid: { display: false },
+          time: { tooltipFormat: 'HH:mm', displayFormats: { minute: 'HH:mm', hour: 'HH:mm' } },
+          ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
+        },
+        y: {
+          min: 0,
+          max: 4095,
+          title: { display: true, text: 'Sound Level (ADC 0-4095)' },
+        },
+      },
+    },
+  });
+}
+
 async function loadCharts() {
   const cutoff = Date.now() - RANGE_MS[currentRange];
   const readingsRef = ref(db, READINGS_PATH);
@@ -153,6 +208,7 @@ async function loadCharts() {
     if (!snapshot.exists()) {
       buildLineChart([], [], []);
       buildBarChart([], []);
+      buildSoundChart([], []);
       updateTable([]);
       return;
     }
@@ -175,9 +231,11 @@ async function loadCharts() {
   const tempData = filtered.map((reading) => ({ x: new Date(reading.timestamp), y: Number.parseFloat(reading.temperature) }));
   const humData = filtered.map((reading) => ({ x: new Date(reading.timestamp), y: Number.parseFloat(reading.humidity) }));
   const lightData = filtered.map((reading) => ({ x: new Date(reading.timestamp), y: Number.parseInt(reading.light_level, 10) }));
+  const soundData = filtered.map((reading) => ({ x: new Date(reading.timestamp), y: Number.parseInt(reading.sound_level, 10) }));
 
   buildLineChart(labels, tempData, humData);
   buildBarChart(labels, lightData);
+  buildSoundChart(labels, soundData);
   updateTable(filtered);
 
   if (filtered.length > 0) applyReading(filtered[filtered.length - 1]);
