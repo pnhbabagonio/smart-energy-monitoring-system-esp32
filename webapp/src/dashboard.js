@@ -9,7 +9,7 @@ const DEFAULT_THRESHOLDS = {
   temperature_high_c: 33,
   temperature_low_c: 18,
   humidity_high_pct: 80,
-  light_dark_adc: 300,
+  light_dark_adc: 700,
   light_hysteresis_adc: 30,
   sound_activity_adc: 100,
   sound_loud_adc: 700,
@@ -134,8 +134,8 @@ function getBadgeLevel(key, value) {
   }
 
   if (key === 'light_level') {
-    if (value <= thresholds.light_dark_adc) return 'critical';
-    if (value <= thresholds.light_dark_adc + 100) return 'warning';
+    if (value >= thresholds.light_dark_adc) return 'critical';
+    if (value >= thresholds.light_dark_adc - 100) return 'warning';
     return 'normal';
   }
 
@@ -224,26 +224,26 @@ export function describeLightCondition(rawValue) {
     };
   }
 
-  if (value <= thresholds.light_dark_adc) {
+  if (value >= thresholds.light_dark_adc) {
     return {
       level: 'critical',
       state: 'Room is dark',
-      detail: `${value.toFixed(0)} ADC is at or below ${thresholds.light_dark_adc} ADC.`,
+      detail: `${value.toFixed(0)} ADC is at or above ${thresholds.light_dark_adc} ADC.`,
     };
   }
 
-  if (value <= thresholds.light_dark_adc + 100) {
+  if (value >= thresholds.light_dark_adc - 100) {
     return {
       level: 'warning',
       state: 'Room is dim',
-      detail: `${value.toFixed(0)} ADC means the room is close to dark.`,
+      detail: `${value.toFixed(0)} ADC is rising toward the dark threshold.`,
     };
   }
 
   return {
     level: 'normal',
     state: 'Room is bright',
-    detail: `${value.toFixed(0)} ADC is above the dark threshold.`,
+    detail: `${value.toFixed(0)} ADC is below the dark threshold.`,
   };
 }
 

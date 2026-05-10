@@ -43,7 +43,7 @@ struct ThresholdConfig {
     float temperatureHighC = 33.0f;
     float temperatureLowC = 18.0f;
     float humidityHighPct = 80.0f;
-    int lightDarkAdc = 300;
+    int lightDarkAdc = 700;
     int lightHysteresisAdc = 30;
     int soundActivityAdc = 100;
     int soundLoudAdc = 700;
@@ -405,15 +405,15 @@ void runAutomation() {
         gHeatCondition = "comfortable";
     }
 
-    if (!gRoomDark && gLightLevel <= gThresholds.lightDarkAdc) {
+    if (!gRoomDark && gLightLevel >= gThresholds.lightDarkAdc) {
         gRoomDark = true;
-    } else if (gRoomDark && gLightLevel >= gThresholds.lightDarkAdc + gThresholds.lightHysteresisAdc) {
+    } else if (gRoomDark && gLightLevel <= gThresholds.lightDarkAdc - gThresholds.lightHysteresisAdc) {
         gRoomDark = false;
     }
 
     if (gRoomDark) {
         gLightCondition = "dark";
-        chooseAlert(1, "Warning", "Light", String(gLightLevel) + " ADC low light", alertPriority);
+        chooseAlert(1, "Warning", "Light", String(gLightLevel) + " ADC dark", alertPriority);
     } else {
         gLightCondition = "bright";
     }

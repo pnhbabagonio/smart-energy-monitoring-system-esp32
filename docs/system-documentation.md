@@ -68,7 +68,7 @@ Alert rules:
 | Hot room | `temperature_high_c >= 33 C` | Critical |
 | Cold room | `temperature_low_c <= 18 C` | Warning |
 | High humidity | `humidity_high_pct >= 80%` | Warning |
-| Dark room | `light_dark_adc <= 300` | Warning |
+| Dark room | `light_dark_adc >= 700` | Warning |
 | Loud sound | `sound_loud_adc >= 700` | Critical |
 | Room vacancy | no sound activity for `300 sec` | Warning |
 
@@ -115,7 +115,7 @@ Example thresholds:
   "temperature_high_c": 33,
   "temperature_low_c": 18,
   "humidity_high_pct": 80,
-  "light_dark_adc": 300,
+  "light_dark_adc": 700,
   "light_hysteresis_adc": 30,
   "sound_activity_adc": 100,
   "sound_loud_adc": 700,
@@ -179,7 +179,7 @@ Place final screenshots in `docs/screenshots/`:
 
 ## 9. Known Calibration Notes
 
-- LDR ADC direction depends on the voltage divider wiring. This firmware assumes lower ADC values mean darker room conditions after mapping to `0-1023`.
+- LDR ADC direction depends on the voltage divider wiring. This firmware is calibrated for `0 = brightest` and `1023 = darkest`; dark-room alerts trigger when the mapped ADC value rises to the configured threshold.
 - Sound sensor sensitivity should be tuned with the module potentiometer and `sound_activity_adc`.
 - DHT11 sampling is intentionally slow; the firmware reads every 2 seconds.
 - The silence timeout default is 5 minutes, matching the proposed system description.

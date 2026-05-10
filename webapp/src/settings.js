@@ -5,7 +5,7 @@ export const DEFAULT_THRESHOLDS = {
   temperature_high_c: 33,
   temperature_low_c: 18,
   humidity_high_pct: 80,
-  light_dark_adc: 300,
+  light_dark_adc: 700,
   light_hysteresis_adc: 30,
   sound_activity_adc: 100,
   sound_loud_adc: 700,

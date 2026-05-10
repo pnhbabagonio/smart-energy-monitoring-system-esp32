@@ -359,6 +359,49 @@ input {
   margin-bottom: 14px;
 }
 
+.panel-actions,
+.table-actions,
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panel-meta,
+.table-page-info {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.panel-toggle,
+.pagination-btn {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.panel-toggle:hover,
+.panel-toggle:focus-visible,
+.pagination-btn:hover,
+.pagination-btn:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.panel-toggle:disabled,
+.pagination-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
 .section-title {
   margin: 0;
   font-size: 1rem;
@@ -458,6 +501,10 @@ input {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.alerts-list[hidden] {
+  display: none;
 }
 
 .alerts-empty {
@@ -607,10 +654,6 @@ input {
   min-width: 0;
 }
 
-.table-header {
-  align-items: center;
-}
-
 .table-search {
   width: min(100%, 290px);
   min-height: 38px;
@@ -623,6 +666,30 @@ input {
 }
 
 .table-search:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.page-size-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.page-size-control select {
+  min-height: 38px;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  color: var(--text);
+  outline: none;
+}
+
+.page-size-control select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 4px var(--primary-soft);
 }
@@ -683,6 +750,14 @@ input {
   color: #7f1d1d;
   font-size: 0.74rem;
   white-space: normal;
+}
+
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .footer {
@@ -761,9 +836,28 @@ input {
     flex-direction: column;
   }
 
+  .panel-actions,
+  .table-actions,
+  .table-pagination,
+  .pagination-buttons,
   .time-range-selector,
   .table-search {
     width: 100%;
+  }
+
+  .table-actions,
+  .table-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .page-size-control,
+  .page-size-control select {
+    width: 100%;
+  }
+
+  .pagination-btn {
+    flex: 1;
   }
 
   .condition-grid,

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Energy Monitor - Group 4</title>
 
-  <script type="module" crossorigin src="/assets/index-Bn99NfrD.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-BtqC3MxK.css">
+  <script type="module" crossorigin src="/assets/index-BybB1Po_.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-7a4kapWm.css">
 </head>
 <body>
   <nav class="navbar">
@@ -131,8 +131,8 @@
           <input id="humidity_high_pct" type="number" step="0.1" min="0" max="100" value="80" />
         </label>
         <label class="threshold-field">
-          <span>Dark room (ADC)</span>
-          <input id="light_dark_adc" type="number" step="1" min="0" max="1023" value="300" />
+          <span>Dark at/above (ADC)</span>
+          <input id="light_dark_adc" type="number" step="1" min="0" max="1023" value="700" />
         </label>
         <label class="threshold-field">
           <span>Light hysteresis</span>
@@ -157,6 +157,10 @@
     <section class="alerts-panel" aria-label="Active alerts">
       <div class="section-heading">
         <h2 class="section-title">Alerts</h2>
+        <div class="panel-actions">
+          <span class="panel-meta" id="alerts-meta">0 active alerts</span>
+          <button class="panel-toggle" id="alerts-toggle" type="button" aria-expanded="true" disabled>Collapse</button>
+        </div>
       </div>
       <div id="alerts-list" class="alerts-list">
         <p class="alerts-empty" id="alerts-empty">No active alerts.</p>
@@ -192,13 +196,23 @@
     <section class="table-section" aria-label="Historical readings table">
       <div class="section-heading table-header">
         <h2 class="section-title">Readings Log</h2>
-        <input
-          type="search"
-          id="table-search"
-          class="table-search"
-          placeholder="Search readings"
-          aria-label="Search readings"
-        />
+        <div class="table-actions">
+          <input
+            type="search"
+            id="table-search"
+            class="table-search"
+            placeholder="Search readings"
+            aria-label="Search readings"
+          />
+          <label class="page-size-control">
+            <span>Rows</span>
+            <select id="table-page-size" aria-label="Rows per page">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="all">All</option>
+            </select>
+          </label>
+        </div>
       </div>
       <div class="table-wrapper">
         <table class="readings-table" id="readings-table">
@@ -219,6 +233,13 @@
             <tr><td colspan="9" class="table-empty">No data yet.</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="table-pagination" aria-label="Readings pagination">
+        <span class="table-page-info" id="table-page-info">Showing 0 readings</span>
+        <div class="pagination-buttons">
+          <button class="pagination-btn" id="table-prev" type="button">Previous</button>
+          <button class="pagination-btn" id="table-next" type="button">Next</button>
+        </div>
       </div>
     </section>
   </main>

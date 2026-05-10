@@ -184,10 +184,13 @@ async function loadCharts() {
 }
 
 let allRows = [];
+let filteredRows = [];
+let currentPage = 1;
+let pageSize = 10;
 
 function updateTable(records) {
   allRows = records.slice().reverse();
-  renderTable(allRows);
+  applyTableFilter({ resetPage: false });
 }
 
 function formatNumber(value, digits = 0) {
@@ -209,11 +212,48 @@ function escapeHtml(value) {
     .replaceAll("'", '&#039;');
 }
 
-function renderTable(rows) {
+function currentPageRows() {
+  if (pageSize === 'all') return filteredRows;
+  const start = (currentPage - 1) * pageSize;
+  return filteredRows.slice(start, start + pageSize);
+}
+
+function totalPages() {
+  if (pageSize === 'all') return 1;
+  return Math.max(1, Math.ceil(filteredRows.length / pageSize));
+}
+
+function updatePagination() {
+  const pageInfo = document.getElementById('table-page-info');
+  const prevButton = document.getElementById('table-prev');
+  const nextButton = document.getElementById('table-next');
+  const total = filteredRows.length;
+  const pages = totalPages();
+
+  if (currentPage > pages) currentPage = pages;
+
+  const pageRows = currentPageRows();
+  const first = total === 0 ? 0 : (pageSize === 'all' ? 1 : (currentPage - 1) * pageSize + 1);
+  const last = total === 0 ? 0 : first + pageRows.length - 1;
+
+  if (pageInfo) {
+    pageInfo.textContent = pageSize === 'all'
+      ? `Showing all ${total} readings`
+      : `Showing ${first}-${last} of ${total} readings`;
+  }
+
+  if (prevButton) prevButton.disabled = pageSize === 'all' || currentPage <= 1 || total === 0;
+  if (nextButton) nextButton.disabled = pageSize === 'all' || currentPage >= pages || total === 0;
+}
+
+function renderCurrentPage() {
   const tbody = document.getElementById('table-body');
   if (!tbody) return;
 
-  if (rows.length === 0) {
+  updatePagination();
+  const rows = currentPageRows();
+
+  if (filteredRows.length === 0) {
     tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No records in this time range.</td></tr>';
     return;
   }
@@ -240,19 +280,49 @@ function renderTable(rows) {
   }).join('');
 }
 
+function applyTableFilter({ resetPage = true } = {}) {
+  const input = document.getElementById('table-search');
+  const term = input?.value.toLowerCase() ?? '';
+
+  filteredRows = allRows.filter((reading) => {
+    const heat = describeTemperatureCondition(reading.temperature).state;
+    const brightness = describeLightCondition(reading.light_level).state;
+    const occupancy = describeOccupancyCondition(reading).state;
+    return `${JSON.stringify(reading)} ${heat} ${brightness} ${occupancy}`.toLowerCase().includes(term);
+  });
+
+  if (resetPage) currentPage = 1;
+  renderCurrentPage();
+}
+
 function initTableSearch() {
   const input = document.getElementById('table-search');
   if (!input) return;
 
   input.addEventListener('input', () => {
-    const term = input.value.toLowerCase();
-    const filtered = allRows.filter((reading) => {
-      const heat = describeTemperatureCondition(reading.temperature).state;
-      const brightness = describeLightCondition(reading.light_level).state;
-      const occupancy = describeOccupancyCondition(reading).state;
-      return `${JSON.stringify(reading)} ${heat} ${brightness} ${occupancy}`.toLowerCase().includes(term);
-    });
-    renderTable(filtered);
+    applyTableFilter({ resetPage: true });
+  });
+}
+
+function initTablePagination() {
+  const pageSizeSelect = document.getElementById('table-page-size');
+  const prevButton = document.getElementById('table-prev');
+  const nextButton = document.getElementById('table-next');
+
+  pageSizeSelect?.addEventListener('change', () => {
+    pageSize = pageSizeSelect.value === 'all' ? 'all' : Number.parseInt(pageSizeSelect.value, 10);
+    currentPage = 1;
+    renderCurrentPage();
+  });
+
+  prevButton?.addEventListener('click', () => {
+    currentPage = Math.max(1, currentPage - 1);
+    renderCurrentPage();
+  });
+
+  nextButton?.addEventListener('click', () => {
+    currentPage = Math.min(totalPages(), currentPage + 1);
+    renderCurrentPage();
   });
 }
 
@@ -262,6 +332,7 @@ function initRangeButtons() {
       document.querySelectorAll('.range-btn').forEach((button) => button.classList.remove('range-btn--active'));
       btn.classList.add('range-btn--active');
       currentRange = btn.dataset.range;
+      currentPage = 1;
       loadCharts();
     });
   });
@@ -270,6 +341,7 @@ function initRangeButtons() {
 export function initCharts() {
   initRangeButtons();
   initTableSearch();
+  initTablePagination();
   loadCharts();
 
   setInterval(loadCharts, 60_000);
