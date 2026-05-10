@@ -1,5 +1,6 @@
 export const DEVICE_ID = 'esp32_group4';
 export const READINGS_PATH = `readings/${DEVICE_ID}`;
+export const THRESHOLDS_PATH = `settings/${DEVICE_ID}/thresholds`;
 
 const SENSOR_FIELDS = ['temperature', 'humidity', 'light_level', 'sound_level'];
 

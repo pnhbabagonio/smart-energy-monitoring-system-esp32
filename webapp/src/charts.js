@@ -6,7 +6,12 @@ import 'chart.js/auto';
 import { Chart } from 'chart.js';
 import 'chartjs-adapter-date-fns';
 import { db, ref, query, orderByChild, limitToLast, get } from './firebase.js';
-import { applyReading, describeLightCondition, describeTemperatureCondition } from './dashboard.js';
+import {
+  applyReading,
+  describeLightCondition,
+  describeOccupancyCondition,
+  describeTemperatureCondition,
+} from './dashboard.js';
 import { READINGS_PATH, snapshotToReadingRecords } from './readings.js';
 
 const RANGE_MS = { '1h': 3_600_000, '6h': 21_600_000, '24h': 86_400_000 };
@@ -209,13 +214,14 @@ function renderTable(rows) {
   if (!tbody) return;
 
   if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No records in this time range.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No records in this time range.</td></tr>';
     return;
   }
 
   tbody.innerHTML = rows.map((reading) => {
     const heat = describeTemperatureCondition(reading.temperature);
     const brightness = describeLightCondition(reading.light_level);
+    const occupancy = describeOccupancyCondition(reading);
     const alert = reading.alert && reading.alert !== 'null'
       ? `<span class="alert-inline">${escapeHtml(reading.alert)}</span>`
       : '--';
@@ -228,6 +234,7 @@ function renderTable(rows) {
       <td>${formatNumber(reading.sound_level)}</td>
       <td><span class="table-status table-status--${heat.level}">${escapeHtml(heat.state)}</span></td>
       <td><span class="table-status table-status--${brightness.level}">${escapeHtml(brightness.state)}</span></td>
+      <td><span class="table-status table-status--${occupancy.level}">${escapeHtml(occupancy.state)}</span></td>
       <td>${alert}</td>
     </tr>`;
   }).join('');
@@ -242,7 +249,8 @@ function initTableSearch() {
     const filtered = allRows.filter((reading) => {
       const heat = describeTemperatureCondition(reading.temperature).state;
       const brightness = describeLightCondition(reading.light_level).state;
-      return `${JSON.stringify(reading)} ${heat} ${brightness}`.toLowerCase().includes(term);
+      const occupancy = describeOccupancyCondition(reading).state;
+      return `${JSON.stringify(reading)} ${heat} ${brightness} ${occupancy}`.toLowerCase().includes(term);
     });
     renderTable(filtered);
   });

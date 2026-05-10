@@ -6,6 +6,14 @@
       "$deviceId": {
         ".indexOn": ["timestamp"]
       }
+    },
+    "settings": {
+      ".read": true,
+      "$deviceId": {
+        "thresholds": {
+          ".write": true
+        }
+      }
     }
   }
 }

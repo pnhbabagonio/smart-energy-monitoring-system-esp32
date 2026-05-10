@@ -7,6 +7,7 @@ import {
   orderByChild,
   limitToLast,
   get,
+  set,
 } from 'firebase/database';
 
 // REPLACE with your Firebase project configuration
@@ -32,4 +33,5 @@ export {
   orderByChild,
   limitToLast,
   get,
+  set,
 };

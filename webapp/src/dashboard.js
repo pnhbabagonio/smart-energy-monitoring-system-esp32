@@ -1,24 +1,29 @@
 /**
  * dashboard.js - real-time sensor tile and room condition updates.
- * Listens to /readings/esp32_group4 via Firebase onValue.
  */
 
 import { db, ref, onValue } from './firebase.js';
-import { READINGS_PATH, latestReadingFromSnapshot } from './readings.js';
+import { READINGS_PATH, THRESHOLDS_PATH, latestReadingFromSnapshot } from './readings.js';
 
-const THRESHOLDS = {
-  temperature: { warn: 27, critical: 30 },
-  humidity: { warn: 70, critical: 80 },
-  light_level: { warn: 200, critical: 100 },
-  sound_level: { warn: 500, critical: 700 },
+const DEFAULT_THRESHOLDS = {
+  temperature_high_c: 33,
+  temperature_low_c: 18,
+  humidity_high_pct: 80,
+  light_dark_adc: 300,
+  light_hysteresis_adc: 30,
+  sound_activity_adc: 100,
+  sound_loud_adc: 700,
+  silence_timeout_sec: 300,
 };
+
+let thresholds = { ...DEFAULT_THRESHOLDS };
 
 const ONLINE_WINDOW_MS = 30_000;
 
 const BADGE_LABELS = {
   temperature: {
     normal: 'Comfortable',
-    warning: 'Warm',
+    warning: 'Check',
     critical: 'Hot',
     unknown: 'Waiting',
   },
@@ -36,7 +41,7 @@ const BADGE_LABELS = {
   },
   sound_level: {
     normal: 'Quiet',
-    warning: 'Noisy',
+    warning: 'Activity',
     critical: 'Loud',
     unknown: 'Waiting',
   },
@@ -78,14 +83,34 @@ const conditionEls = {
     state: document.getElementById('light-condition-state'),
     detail: document.getElementById('light-condition-detail'),
   },
+  occupancy: {
+    card: document.getElementById('condition-occupancy'),
+    state: document.getElementById('occupancy-state'),
+    detail: document.getElementById('occupancy-detail'),
+  },
 };
 
 let lastDataTimestamp = 0;
 let onlineCheckTimer = null;
+let currentReading = null;
 
 function toNumber(value) {
   const numericValue = Number.parseFloat(value);
   return Number.isFinite(numericValue) ? numericValue : null;
+}
+
+function normalizeThresholds(raw = {}) {
+  const next = { ...thresholds };
+  for (const key of Object.keys(DEFAULT_THRESHOLDS)) {
+    const value = toNumber(raw[key]);
+    next[key] = value === null ? DEFAULT_THRESHOLDS[key] : value;
+  }
+  next.light_dark_adc = Math.round(next.light_dark_adc);
+  next.light_hysteresis_adc = Math.round(next.light_hysteresis_adc);
+  next.sound_activity_adc = Math.round(next.sound_activity_adc);
+  next.sound_loud_adc = Math.round(next.sound_loud_adc);
+  next.silence_timeout_sec = Math.round(next.silence_timeout_sec);
+  return next;
 }
 
 function formatReading(key, value) {
@@ -94,17 +119,32 @@ function formatReading(key, value) {
 }
 
 function getBadgeLevel(key, value) {
-  const thresholds = THRESHOLDS[key];
-  if (!thresholds || value === null) return 'unknown';
+  if (value === null) return 'unknown';
 
-  if (key === 'light_level') {
-    if (value <= thresholds.critical) return 'critical';
-    if (value <= thresholds.warn) return 'warning';
+  if (key === 'temperature') {
+    if (value >= thresholds.temperature_high_c) return 'critical';
+    if (value <= thresholds.temperature_low_c || value >= thresholds.temperature_high_c - 3) return 'warning';
     return 'normal';
   }
 
-  if (value >= thresholds.critical) return 'critical';
-  if (value >= thresholds.warn) return 'warning';
+  if (key === 'humidity') {
+    if (value >= thresholds.humidity_high_pct + 10) return 'critical';
+    if (value >= thresholds.humidity_high_pct) return 'warning';
+    return 'normal';
+  }
+
+  if (key === 'light_level') {
+    if (value <= thresholds.light_dark_adc) return 'critical';
+    if (value <= thresholds.light_dark_adc + 100) return 'warning';
+    return 'normal';
+  }
+
+  if (key === 'sound_level') {
+    if (value >= thresholds.sound_loud_adc) return 'critical';
+    if (value >= thresholds.sound_activity_adc) return 'warning';
+    return 'normal';
+  }
+
   return 'normal';
 }
 
@@ -143,26 +183,34 @@ export function describeTemperatureCondition(rawValue) {
     };
   }
 
-  if (value >= THRESHOLDS.temperature.critical) {
+  if (value >= thresholds.temperature_high_c) {
     return {
       level: 'critical',
       state: 'Room is hot',
-      detail: `${value.toFixed(1)} C is above the hot threshold.`,
+      detail: `${value.toFixed(1)} C is at or above ${thresholds.temperature_high_c} C.`,
     };
   }
 
-  if (value >= THRESHOLDS.temperature.warn) {
+  if (value <= thresholds.temperature_low_c) {
+    return {
+      level: 'warning',
+      state: 'Room is cold',
+      detail: `${value.toFixed(1)} C is at or below ${thresholds.temperature_low_c} C.`,
+    };
+  }
+
+  if (value >= thresholds.temperature_high_c - 3) {
     return {
       level: 'warning',
       state: 'Room is warm',
-      detail: `${value.toFixed(1)} C is getting close to hot.`,
+      detail: `${value.toFixed(1)} C is getting close to the hot threshold.`,
     };
   }
 
   return {
     level: 'normal',
     state: 'Room is comfortable',
-    detail: `${value.toFixed(1)} C is within the normal range.`,
+    detail: `${value.toFixed(1)} C is within the configured range.`,
   };
 }
 
@@ -176,26 +224,55 @@ export function describeLightCondition(rawValue) {
     };
   }
 
-  if (value <= THRESHOLDS.light_level.critical) {
+  if (value <= thresholds.light_dark_adc) {
     return {
       level: 'critical',
       state: 'Room is dark',
-      detail: `${value.toFixed(0)} ADC is below the dark threshold.`,
+      detail: `${value.toFixed(0)} ADC is at or below ${thresholds.light_dark_adc} ADC.`,
     };
   }
 
-  if (value <= THRESHOLDS.light_level.warn) {
+  if (value <= thresholds.light_dark_adc + 100) {
     return {
       level: 'warning',
       state: 'Room is dim',
-      detail: `${value.toFixed(0)} ADC means the room is getting darker.`,
+      detail: `${value.toFixed(0)} ADC means the room is close to dark.`,
     };
   }
 
   return {
     level: 'normal',
     state: 'Room is bright',
-    detail: `${value.toFixed(0)} ADC is within the bright range.`,
+    detail: `${value.toFixed(0)} ADC is above the dark threshold.`,
+  };
+}
+
+export function describeOccupancyCondition(reading = {}) {
+  const silenceSeconds = toNumber(reading.silence_duration_sec);
+  const roomOccupied = reading.room_occupied === false || reading.occupancy_status === 'vacant'
+    ? false
+    : silenceSeconds === null || silenceSeconds < thresholds.silence_timeout_sec;
+
+  if (!roomOccupied) {
+    return {
+      level: 'warning',
+      state: 'Room may be vacant',
+      detail: `No sound activity for ${Math.round(silenceSeconds ?? thresholds.silence_timeout_sec)} seconds.`,
+    };
+  }
+
+  if (silenceSeconds === null) {
+    return {
+      level: 'unknown',
+      state: 'Waiting for activity',
+      detail: 'No occupancy timing data yet.',
+    };
+  }
+
+  return {
+    level: 'normal',
+    state: 'Activity detected',
+    detail: `Last sound activity was ${Math.round(silenceSeconds)} seconds ago.`,
   };
 }
 
@@ -214,9 +291,15 @@ function checkOnline() {
   setOnlineStatus(Date.now() - lastDataTimestamp < ONLINE_WINDOW_MS);
 }
 
+function applyThresholdSnapshot(snapshot) {
+  thresholds = normalizeThresholds(snapshot.val() ?? DEFAULT_THRESHOLDS);
+  if (currentReading) applyReading(currentReading);
+}
+
 export function applyReading(reading) {
   if (!reading) return;
 
+  currentReading = reading;
   lastDataTimestamp = Date.now();
   setOnlineStatus(true);
 
@@ -231,6 +314,7 @@ export function applyReading(reading) {
 
   updateCondition('temperature', describeTemperatureCondition(reading.temperature));
   updateCondition('light_level', describeLightCondition(reading.light_level));
+  updateCondition('occupancy', describeOccupancyCondition(reading));
 
   if (lastUpdate && reading.timestamp) {
     const timestamp = new Date(reading.timestamp);
@@ -241,9 +325,11 @@ export function applyReading(reading) {
 }
 
 export function initDashboard() {
-  const deviceRef = ref(db, READINGS_PATH);
+  onValue(ref(db, THRESHOLDS_PATH), applyThresholdSnapshot, (error) => {
+    console.error('[dashboard] Threshold read error:', error);
+  });
 
-  onValue(deviceRef, (snapshot) => {
+  onValue(ref(db, READINGS_PATH), (snapshot) => {
     applyReading(latestReadingFromSnapshot(snapshot));
   }, showReadError);
 

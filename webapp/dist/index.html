@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Energy Monitor - Group 4</title>
 
-  <script type="module" crossorigin src="/assets/index-CuM3JjTv.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CdieYGg7.css">
+  <script type="module" crossorigin src="/assets/index-Bn99NfrD.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BtqC3MxK.css">
 </head>
 <body>
   <nav class="navbar">
@@ -98,11 +98,60 @@
         <span class="condition-card__detail" id="light-condition-detail">No light reading yet.</span>
       </article>
 
+      <article class="condition-card" id="condition-occupancy" data-level="unknown">
+        <span class="condition-card__label">Occupancy Activity</span>
+        <strong class="condition-card__state" id="occupancy-state">Waiting for data</strong>
+        <span class="condition-card__detail" id="occupancy-detail">No sound activity timing yet.</span>
+      </article>
+
       <article class="condition-card condition-card--time">
         <span class="condition-card__label">Last Update</span>
         <strong class="condition-card__state" id="last-update">--</strong>
         <span class="condition-card__detail">Latest reading received by the dashboard.</span>
       </article>
+    </section>
+
+    <section class="settings-panel" aria-labelledby="settings-title">
+      <div class="section-heading">
+        <h2 class="section-title" id="settings-title">Threshold Settings</h2>
+        <span class="settings-status" id="threshold-status" data-state="idle">Waiting for settings.</span>
+      </div>
+
+      <form class="threshold-form" id="threshold-form">
+        <label class="threshold-field">
+          <span>Hot room (&deg;C)</span>
+          <input id="temperature_high_c" type="number" step="0.1" min="0" max="60" value="33" />
+        </label>
+        <label class="threshold-field">
+          <span>Cold room (&deg;C)</span>
+          <input id="temperature_low_c" type="number" step="0.1" min="0" max="60" value="18" />
+        </label>
+        <label class="threshold-field">
+          <span>High humidity (%)</span>
+          <input id="humidity_high_pct" type="number" step="0.1" min="0" max="100" value="80" />
+        </label>
+        <label class="threshold-field">
+          <span>Dark room (ADC)</span>
+          <input id="light_dark_adc" type="number" step="1" min="0" max="1023" value="300" />
+        </label>
+        <label class="threshold-field">
+          <span>Light hysteresis</span>
+          <input id="light_hysteresis_adc" type="number" step="1" min="0" max="300" value="30" />
+        </label>
+        <label class="threshold-field">
+          <span>Sound activity</span>
+          <input id="sound_activity_adc" type="number" step="1" min="0" max="4095" value="100" />
+        </label>
+        <label class="threshold-field">
+          <span>Loud sound</span>
+          <input id="sound_loud_adc" type="number" step="1" min="0" max="4095" value="700" />
+        </label>
+        <label class="threshold-field">
+          <span>Vacant after (sec)</span>
+          <input id="silence_timeout_sec" type="number" step="1" min="10" max="3600" value="300" />
+        </label>
+        <button class="threshold-save" id="threshold-save" type="submit">Save Thresholds</button>
+      </form>
     </section>
 
     <section class="alerts-panel" aria-label="Active alerts">
@@ -162,11 +211,12 @@
               <th scope="col">Sound</th>
               <th scope="col">Heat</th>
               <th scope="col">Brightness</th>
+              <th scope="col">Occupancy</th>
               <th scope="col">Alert</th>
             </tr>
           </thead>
           <tbody id="table-body">
-            <tr><td colspan="8" class="table-empty">No data yet.</td></tr>
+            <tr><td colspan="9" class="table-empty">No data yet.</td></tr>
           </tbody>
         </table>
       </div>
