@@ -50,6 +50,7 @@ const BADGE_LABELS = {
 const statusDot = document.getElementById('status-dot');
 const statusLabel = document.getElementById('status-label');
 const lastUpdate = document.getElementById('last-update');
+const lastUpdateDetail = document.getElementById('last-update-detail');
 
 const valueEls = {
   temperature: document.getElementById('val-temperature'),
@@ -118,6 +119,28 @@ function formatReading(key, value) {
   return value.toFixed(key === 'temperature' || key === 'humidity' ? 1 : 0);
 }
 
+function readingTimestampMs(reading) {
+  const timestamp = Date.parse(reading?.timestamp ?? '');
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+function formatAge(ms) {
+  if (!Number.isFinite(ms) || ms < 0) return 'just now';
+
+  const seconds = Math.floor(ms / 1000);
+  if (seconds < 5) return 'just now';
+  if (seconds < 60) return `${seconds} sec ago`;
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hr ago`;
+
+  const days = Math.floor(hours / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
 function getBadgeLevel(key, value) {
   if (value === null) return 'unknown';
 
@@ -158,10 +181,46 @@ function updateBadge(key, level) {
   tile.dataset.level = level;
 }
 
-function setOnlineStatus(online) {
+function setOnlineStatus(state) {
   if (!statusDot || !statusLabel) return;
-  statusDot.className = `status-dot status-dot--${online ? 'online' : 'offline'}`;
-  statusLabel.textContent = online ? 'System Online' : 'Offline';
+  statusDot.className = `status-dot status-dot--${state}`;
+
+  const labels = {
+    online: 'System Online',
+    stale: 'Stale Data',
+    offline: 'Offline',
+    waiting: 'Waiting for data',
+  };
+  statusLabel.textContent = labels[state] ?? labels.offline;
+}
+
+function updateFreshnessStatus() {
+  if (!currentReading || lastDataTimestamp <= 0) {
+    setOnlineStatus('waiting');
+    if (lastUpdate) lastUpdate.textContent = '--';
+    if (lastUpdateDetail) lastUpdateDetail.textContent = 'No sensor reading has been received yet.';
+    return;
+  }
+
+  const ageMs = Date.now() - lastDataTimestamp;
+  const isFresh = ageMs < ONLINE_WINDOW_MS;
+  setOnlineStatus(isFresh ? 'online' : 'stale');
+
+  if (lastUpdateDetail) {
+    lastUpdateDetail.textContent = `${isFresh ? 'Fresh' : 'Last ESP32 update was'} ${formatAge(ageMs)}.`;
+  }
+}
+
+function resetLiveReadings() {
+  const sensorKeys = ['temperature', 'humidity', 'light_level', 'sound_level'];
+  for (const key of sensorKeys) {
+    if (valueEls[key]) valueEls[key].textContent = '--';
+    updateBadge(key, 'unknown');
+  }
+
+  updateCondition('temperature', describeTemperatureCondition(null));
+  updateCondition('light_level', describeLightCondition(null));
+  updateCondition('occupancy', describeOccupancyCondition({}));
 }
 
 function updateCondition(key, condition) {
@@ -278,7 +337,7 @@ export function describeOccupancyCondition(reading = {}) {
 
 function showReadError(error) {
   console.error('[dashboard] Firebase read error:', error);
-  setOnlineStatus(false);
+  setOnlineStatus('offline');
   if (statusLabel) {
     statusLabel.textContent = error?.code === 'PERMISSION_DENIED'
       ? 'Database read denied'
@@ -288,7 +347,7 @@ function showReadError(error) {
 }
 
 function checkOnline() {
-  setOnlineStatus(Date.now() - lastDataTimestamp < ONLINE_WINDOW_MS);
+  updateFreshnessStatus();
 }
 
 function applyThresholdSnapshot(snapshot) {
@@ -297,11 +356,17 @@ function applyThresholdSnapshot(snapshot) {
 }
 
 export function applyReading(reading) {
-  if (!reading) return;
+  if (!reading) {
+    currentReading = null;
+    lastDataTimestamp = 0;
+    resetLiveReadings();
+    updateFreshnessStatus();
+    return;
+  }
 
   currentReading = reading;
-  lastDataTimestamp = Date.now();
-  setOnlineStatus(true);
+  lastDataTimestamp = readingTimestampMs(reading);
+  updateFreshnessStatus();
 
   const sensorKeys = ['temperature', 'humidity', 'light_level', 'sound_level'];
   for (const key of sensorKeys) {

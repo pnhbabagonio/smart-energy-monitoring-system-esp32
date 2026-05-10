@@ -143,10 +143,22 @@ function buildBarChart(labels, lightData) {
   });
 }
 
+function soundAxisMax(soundData) {
+  const highest = soundData.reduce((max, point) => {
+    const value = Number.parseFloat(point.y);
+    return Number.isFinite(value) ? Math.max(max, value) : max;
+  }, 0);
+
+  const paddedMax = Math.ceil((highest * 1.15) / 100) * 100;
+  return Math.min(4095, Math.max(1200, paddedMax));
+}
+
 function buildSoundChart(labels, soundData) {
   const ctx = document.getElementById('chart-sound')?.getContext('2d');
   if (!ctx) return;
   if (soundChart) soundChart.destroy();
+
+  const axisMax = soundAxisMax(soundData);
 
   soundChart = new Chart(ctx, {
     type: 'line',
@@ -189,8 +201,8 @@ function buildSoundChart(labels, soundData) {
         },
         y: {
           min: 0,
-          max: 4095,
-          title: { display: true, text: 'Sound Level (ADC 0-4095)' },
+          max: axisMax,
+          title: { display: true, text: `Sound Level (ADC 0-${axisMax})` },
         },
       },
     },
