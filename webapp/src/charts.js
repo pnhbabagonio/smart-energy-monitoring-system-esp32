@@ -1,26 +1,23 @@
 /**
- * charts.js — Historical charts (FR-W05, FR-W06)
- * Uses Chart.js v4 with chartjs-adapter-date-fns and date-fns v4 for time axes.
- * Fetches last 100 records from Firebase, filtered to the selected time range.
+ * charts.js - historical charts and readings table.
  */
 
 import 'chart.js/auto';
 import { Chart } from 'chart.js';
 import 'chartjs-adapter-date-fns';
 import { db, ref, query, orderByChild, limitToLast, get } from './firebase.js';
-import { applyReading } from './dashboard.js';
-import { READINGS_PATH, isOn, snapshotToReadingRecords } from './readings.js';
+import { applyReading, describeLightCondition, describeTemperatureCondition } from './dashboard.js';
+import { READINGS_PATH, snapshotToReadingRecords } from './readings.js';
 
-// ── Time range helpers ─────────────────────────────────────────────────────
 const RANGE_MS = { '1h': 3_600_000, '6h': 21_600_000, '24h': 86_400_000 };
 let currentRange = '1h';
 
-// ── Chart instances ────────────────────────────────────────────────────────
 let lineChart = null;
-let barChart  = null;
+let barChart = null;
 
 function buildLineChart(labels, tempData, humData) {
-  const ctx = document.getElementById('chart-line').getContext('2d');
+  const ctx = document.getElementById('chart-line')?.getContext('2d');
+  if (!ctx) return;
   if (lineChart) lineChart.destroy();
 
   lineChart = new Chart(ctx, {
@@ -29,42 +26,53 @@ function buildLineChart(labels, tempData, humData) {
       labels,
       datasets: [
         {
-          label: 'Temperature (°C)',
+          label: 'Temperature (C)',
           data: tempData,
-          borderColor: 'var(--danger)',
-          backgroundColor: 'rgba(220,53,69,0.08)',
-          tension: 0.3,
+          borderColor: '#dc2626',
+          backgroundColor: 'rgba(220, 38, 38, 0.08)',
+          tension: 0.32,
           pointRadius: 2,
+          pointHoverRadius: 5,
           yAxisID: 'yTemp',
         },
         {
           label: 'Humidity (%)',
           data: humData,
-          borderColor: 'var(--primary)',
-          backgroundColor: 'rgba(13,110,253,0.08)',
-          tension: 0.3,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.08)',
+          tension: 0.32,
           pointRadius: 2,
+          pointHoverRadius: 5,
           yAxisID: 'yHum',
         },
       ],
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { position: 'top' },
-        tooltip: { callbacks: { title: (items) => new Date(items[0].parsed.x).toLocaleString() } },
+        legend: {
+          position: 'top',
+          labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true },
+        },
+        tooltip: {
+          callbacks: {
+            title: (items) => new Date(items[0].parsed.x).toLocaleString(),
+          },
+        },
       },
       scales: {
         x: {
           type: 'time',
+          grid: { display: false },
           time: { tooltipFormat: 'HH:mm', displayFormats: { minute: 'HH:mm', hour: 'HH:mm' } },
-          title: { display: true, text: 'Time' },
+          ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
         },
         yTemp: {
           type: 'linear',
           position: 'left',
-          title: { display: true, text: 'Temperature (°C)' },
+          title: { display: true, text: 'Temperature (C)' },
         },
         yHum: {
           type: 'linear',
@@ -78,7 +86,8 @@ function buildLineChart(labels, tempData, humData) {
 }
 
 function buildBarChart(labels, lightData) {
-  const ctx = document.getElementById('chart-bar').getContext('2d');
+  const ctx = document.getElementById('chart-bar')?.getContext('2d');
+  if (!ctx) return;
   if (barChart) barChart.destroy();
 
   barChart = new Chart(ctx, {
@@ -89,38 +98,47 @@ function buildBarChart(labels, lightData) {
         {
           label: 'Light Level (ADC)',
           data: lightData,
-          backgroundColor: 'rgba(255,193,7,0.6)',
-          borderColor: 'var(--warning)',
+          backgroundColor: 'rgba(245, 158, 11, 0.58)',
+          borderColor: '#b45309',
           borderWidth: 1,
+          borderRadius: 4,
+          maxBarThickness: 34,
         },
       ],
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'top' },
-        tooltip: { callbacks: { title: (items) => new Date(items[0].parsed.x).toLocaleString() } },
+        legend: {
+          position: 'top',
+          labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true },
+        },
+        tooltip: {
+          callbacks: {
+            title: (items) => new Date(items[0].parsed.x).toLocaleString(),
+          },
+        },
       },
       scales: {
         x: {
           type: 'time',
+          grid: { display: false },
           time: { tooltipFormat: 'HH:mm', displayFormats: { minute: 'HH:mm', hour: 'HH:mm' } },
-          title: { display: true, text: 'Time' },
+          ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
         },
         y: {
           min: 0,
           max: 1023,
-          title: { display: true, text: 'Light Level (ADC 0–1023)' },
+          title: { display: true, text: 'Light Level (ADC 0-1023)' },
         },
       },
     },
   });
 }
 
-/** Fetch historical records and render both charts */
 async function loadCharts() {
   const cutoff = Date.now() - RANGE_MS[currentRange];
-
   const readingsRef = ref(db, READINGS_PATH);
   const q = query(readingsRef, orderByChild('timestamp'), limitToLast(100));
 
@@ -130,6 +148,7 @@ async function loadCharts() {
     if (!snapshot.exists()) {
       buildLineChart([], [], []);
       buildBarChart([], []);
+      updateTable([]);
       return;
     }
 
@@ -140,34 +159,49 @@ async function loadCharts() {
     return;
   }
 
-  // Filter to selected time window
   const filtered = records
-    .filter((r) => {
-      try { return new Date(r.timestamp).getTime() >= cutoff; } catch { return false; }
+    .filter((reading) => {
+      const time = new Date(reading.timestamp).getTime();
+      return Number.isFinite(time) && time >= cutoff;
     })
     .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
-  const labels   = filtered.map((r) => new Date(r.timestamp));
-  const tempData  = filtered.map((r) => ({ x: new Date(r.timestamp), y: parseFloat(r.temperature) }));
-  const humData   = filtered.map((r) => ({ x: new Date(r.timestamp), y: parseFloat(r.humidity) }));
-  const lightData = filtered.map((r) => ({ x: new Date(r.timestamp), y: parseInt(r.light_level, 10) }));
+  const labels = filtered.map((reading) => new Date(reading.timestamp));
+  const tempData = filtered.map((reading) => ({ x: new Date(reading.timestamp), y: Number.parseFloat(reading.temperature) }));
+  const humData = filtered.map((reading) => ({ x: new Date(reading.timestamp), y: Number.parseFloat(reading.humidity) }));
+  const lightData = filtered.map((reading) => ({ x: new Date(reading.timestamp), y: Number.parseInt(reading.light_level, 10) }));
 
   buildLineChart(labels, tempData, humData);
   buildBarChart(labels, lightData);
-
-  // Update the table
   updateTable(filtered);
 
-  // Mirror latest reading to dashboard tiles
   if (filtered.length > 0) applyReading(filtered[filtered.length - 1]);
 }
 
-// ── Readings log table ─────────────────────────────────────────────────────
 let allRows = [];
 
 function updateTable(records) {
-  allRows = records.slice().reverse(); // most-recent first
+  allRows = records.slice().reverse();
   renderTable(allRows);
+}
+
+function formatNumber(value, digits = 0) {
+  const numericValue = Number.parseFloat(value);
+  return Number.isFinite(numericValue) ? numericValue.toFixed(digits) : '--';
+}
+
+function formatTimestamp(value) {
+  const timestamp = value ? new Date(value) : null;
+  return timestamp && !Number.isNaN(timestamp.getTime()) ? timestamp.toLocaleString() : '--';
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
 }
 
 function renderTable(rows) {
@@ -179,48 +213,45 @@ function renderTable(rows) {
     return;
   }
 
-  tbody.innerHTML = rows.map((r) => {
-    const ts   = r.timestamp ? new Date(r.timestamp).toLocaleString() : '—';
-    const temp = parseFloat(r.temperature).toFixed(1);
-    const hum  = parseFloat(r.humidity).toFixed(1);
-    const lit  = parseInt(r.light_level, 10);
-    const snd  = parseInt(r.sound_level, 10);
-    const fan  = isOn(r.fan_status)   ? 'ON' : 'OFF';
-    const lgt  = isOn(r.light_status) ? 'ON' : 'OFF';
-    const alrt = r.alert && r.alert !== 'null' ? `<span class="alert-inline">${r.alert}</span>` : '—';
+  tbody.innerHTML = rows.map((reading) => {
+    const heat = describeTemperatureCondition(reading.temperature);
+    const brightness = describeLightCondition(reading.light_level);
+    const alert = reading.alert && reading.alert !== 'null'
+      ? `<span class="alert-inline">${escapeHtml(reading.alert)}</span>`
+      : '--';
 
     return `<tr>
-      <td>${ts}</td>
-      <td>${temp}</td>
-      <td>${hum}</td>
-      <td>${lit}</td>
-      <td>${snd}</td>
-      <td>${fan}</td>
-      <td>${lgt}</td>
-      <td>${alrt}</td>
+      <td>${formatTimestamp(reading.timestamp)}</td>
+      <td>${formatNumber(reading.temperature, 1)} C</td>
+      <td>${formatNumber(reading.humidity, 1)}%</td>
+      <td>${formatNumber(reading.light_level)}</td>
+      <td>${formatNumber(reading.sound_level)}</td>
+      <td><span class="table-status table-status--${heat.level}">${escapeHtml(heat.state)}</span></td>
+      <td><span class="table-status table-status--${brightness.level}">${escapeHtml(brightness.state)}</span></td>
+      <td>${alert}</td>
     </tr>`;
   }).join('');
 }
 
-// ── Search filter ──────────────────────────────────────────────────────────
 function initTableSearch() {
   const input = document.getElementById('table-search');
   if (!input) return;
 
   input.addEventListener('input', () => {
-    const q = input.value.toLowerCase();
-    const filtered = allRows.filter((r) =>
-      JSON.stringify(r).toLowerCase().includes(q)
-    );
+    const term = input.value.toLowerCase();
+    const filtered = allRows.filter((reading) => {
+      const heat = describeTemperatureCondition(reading.temperature).state;
+      const brightness = describeLightCondition(reading.light_level).state;
+      return `${JSON.stringify(reading)} ${heat} ${brightness}`.toLowerCase().includes(term);
+    });
     renderTable(filtered);
   });
 }
 
-// ── Time-range selector ────────────────────────────────────────────────────
 function initRangeButtons() {
   document.querySelectorAll('.range-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.range-btn').forEach((b) => b.classList.remove('range-btn--active'));
+      document.querySelectorAll('.range-btn').forEach((button) => button.classList.remove('range-btn--active'));
       btn.classList.add('range-btn--active');
       currentRange = btn.dataset.range;
       loadCharts();
@@ -228,12 +259,10 @@ function initRangeButtons() {
   });
 }
 
-/** Bootstrap charts module */
 export function initCharts() {
   initRangeButtons();
   initTableSearch();
   loadCharts();
 
-  // Refresh charts every 60 s to keep historical data current
   setInterval(loadCharts, 60_000);
 }

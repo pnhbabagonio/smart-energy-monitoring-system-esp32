@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Energy Monitor — Group 4</title>
+  <title>Smart Energy Monitor - Group 4</title>
 
-  <!-- modern-normalize before custom styles -->
-  <script type="module" crossorigin src="/assets/index-fUQ4GcxE.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-C9WPCk8h.css">
+  <script type="module" crossorigin src="/assets/index-CuM3JjTv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CdieYGg7.css">
 </head>
 <body>
-
-  <!-- ── NAVBAR ─────────────────────────────────────── -->
   <nav class="navbar">
     <div class="navbar__brand">
-      <span class="navbar__icon">⚡</span>
-      <span class="navbar__title">Smart Energy Monitor</span>
-      <span class="navbar__sub">Group 4 · USM CS18a</span>
+      <span class="navbar__mark" aria-hidden="true">E</span>
+      <div>
+        <span class="navbar__title">Smart Energy Monitor</span>
+        <span class="navbar__sub">ESP32 room telemetry</span>
+      </div>
     </div>
     <div id="system-status" class="system-status">
       <span class="status-dot status-dot--offline" id="status-dot"></span>
@@ -25,83 +24,99 @@
   </nav>
 
   <main class="container">
+    <section class="dashboard-header" aria-labelledby="dashboard-title">
+      <div>
+        <p class="eyebrow">Live environment</p>
+        <h1 id="dashboard-title">Room Energy Dashboard</h1>
+      </div>
+      <div class="header-meta">
+        <span>Group 4</span>
+        <span>USM CS18a</span>
+      </div>
+    </section>
 
-    <!-- ── SENSOR TILES (FR-W01 to FR-W03) ──────────── -->
     <section class="tiles-grid" aria-label="Sensor readings">
-
-      <article class="tile" id="tile-temperature">
+      <article class="tile" id="tile-temperature" data-level="unknown">
         <header class="tile__header">
-          <span class="tile__icon">🌡️</span>
+          <span class="tile__icon" aria-hidden="true">T</span>
           <h2 class="tile__label">Temperature</h2>
         </header>
-        <p class="tile__value" id="val-temperature">—</p>
-        <span class="tile__unit">°C</span>
-        <span class="badge" id="badge-temperature">—</span>
+        <div class="tile__reading">
+          <p class="tile__value" id="val-temperature">--</p>
+          <span class="tile__unit">&deg;C</span>
+        </div>
+        <span class="badge badge--unknown" id="badge-temperature">Waiting</span>
       </article>
 
-      <article class="tile" id="tile-humidity">
+      <article class="tile" id="tile-humidity" data-level="unknown">
         <header class="tile__header">
-          <span class="tile__icon">💧</span>
+          <span class="tile__icon" aria-hidden="true">H</span>
           <h2 class="tile__label">Humidity</h2>
         </header>
-        <p class="tile__value" id="val-humidity">—</p>
-        <span class="tile__unit">%</span>
-        <span class="badge" id="badge-humidity">—</span>
+        <div class="tile__reading">
+          <p class="tile__value" id="val-humidity">--</p>
+          <span class="tile__unit">%</span>
+        </div>
+        <span class="badge badge--unknown" id="badge-humidity">Waiting</span>
       </article>
 
-      <article class="tile" id="tile-light">
+      <article class="tile" id="tile-light" data-level="unknown">
         <header class="tile__header">
-          <span class="tile__icon">☀️</span>
+          <span class="tile__icon" aria-hidden="true">L</span>
           <h2 class="tile__label">Light Level</h2>
         </header>
-        <p class="tile__value" id="val-light">—</p>
-        <span class="tile__unit">/ 1023</span>
-        <span class="badge" id="badge-light">—</span>
+        <div class="tile__reading">
+          <p class="tile__value" id="val-light">--</p>
+          <span class="tile__unit">/ 1023</span>
+        </div>
+        <span class="badge badge--unknown" id="badge-light">Waiting</span>
       </article>
 
-      <article class="tile" id="tile-sound">
+      <article class="tile" id="tile-sound" data-level="unknown">
         <header class="tile__header">
-          <span class="tile__icon">🔊</span>
+          <span class="tile__icon" aria-hidden="true">S</span>
           <h2 class="tile__label">Sound Level</h2>
         </header>
-        <p class="tile__value" id="val-sound">—</p>
-        <span class="tile__unit">ADC</span>
-        <span class="badge" id="badge-sound">—</span>
+        <div class="tile__reading">
+          <p class="tile__value" id="val-sound">--</p>
+          <span class="tile__unit">ADC</span>
+        </div>
+        <span class="badge badge--unknown" id="badge-sound">Waiting</span>
+      </article>
+    </section>
+
+    <section class="condition-grid" aria-label="Room condition summary">
+      <article class="condition-card" id="condition-temperature" data-level="unknown">
+        <span class="condition-card__label">Heat Condition</span>
+        <strong class="condition-card__state" id="heat-state">Waiting for data</strong>
+        <span class="condition-card__detail" id="heat-detail">No temperature reading yet.</span>
       </article>
 
+      <article class="condition-card" id="condition-light" data-level="unknown">
+        <span class="condition-card__label">Light Condition</span>
+        <strong class="condition-card__state" id="light-condition-state">Waiting for data</strong>
+        <span class="condition-card__detail" id="light-condition-detail">No light reading yet.</span>
+      </article>
+
+      <article class="condition-card condition-card--time">
+        <span class="condition-card__label">Last Update</span>
+        <strong class="condition-card__state" id="last-update">--</strong>
+        <span class="condition-card__detail">Latest reading received by the dashboard.</span>
+      </article>
     </section>
 
-    <!-- ── ACTUATOR STATUS (FR-W04) ─────────────────── -->
-    <section class="actuator-bar" aria-label="Actuator status">
-      <div class="actuator" id="actuator-fan">
-        <span class="actuator__icon">🌀</span>
-        <span class="actuator__label">Fan</span>
-        <span class="actuator__state" id="fan-state">OFF</span>
-      </div>
-      <div class="actuator" id="actuator-light">
-        <span class="actuator__icon">💡</span>
-        <span class="actuator__label">Light</span>
-        <span class="actuator__state" id="light-state">OFF</span>
-      </div>
-      <div class="actuator">
-        <span class="actuator__icon">🕐</span>
-        <span class="actuator__label">Last Update</span>
-        <span class="actuator__state" id="last-update">—</span>
-      </div>
-    </section>
-
-    <!-- ── ALERTS PANEL (FR-W08, FR-W09) ────────────── -->
     <section class="alerts-panel" aria-label="Active alerts">
-      <h2 class="section-title">⚠️ Alerts</h2>
+      <div class="section-heading">
+        <h2 class="section-title">Alerts</h2>
+      </div>
       <div id="alerts-list" class="alerts-list">
         <p class="alerts-empty" id="alerts-empty">No active alerts.</p>
       </div>
     </section>
 
-    <!-- ── CHARTS (FR-W05, FR-W06) ──────────────────── -->
     <section class="charts-section" aria-label="Historical charts">
-      <div class="charts-header">
-        <h2 class="section-title">📈 Historical Data</h2>
+      <div class="section-heading charts-header">
+        <h2 class="section-title">Historical Data</h2>
         <div class="time-range-selector" role="group" aria-label="Time range">
           <button class="range-btn range-btn--active" data-range="1h">1 h</button>
           <button class="range-btn" data-range="6h">6 h</button>
@@ -110,26 +125,29 @@
       </div>
 
       <div class="chart-panels">
-        <div class="chart-panel">
-          <h3 class="chart-title">Temperature &amp; Humidity</h3>
-          <canvas id="chart-line" role="img" aria-label="Temperature and humidity over time"></canvas>
-        </div>
-        <div class="chart-panel">
-          <h3 class="chart-title">Light Level</h3>
-          <canvas id="chart-bar" role="img" aria-label="Light level readings"></canvas>
-        </div>
+        <article class="chart-panel">
+          <h3 class="chart-title">Temperature and Humidity</h3>
+          <div class="chart-frame">
+            <canvas id="chart-line" role="img" aria-label="Temperature and humidity over time"></canvas>
+          </div>
+        </article>
+        <article class="chart-panel">
+          <h3 class="chart-title">Room Brightness</h3>
+          <div class="chart-frame">
+            <canvas id="chart-bar" role="img" aria-label="Light level readings"></canvas>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- ── HISTORICAL DATA TABLE ─────────────────────── -->
     <section class="table-section" aria-label="Historical readings table">
-      <div class="table-header">
-        <h2 class="section-title">📋 Readings Log</h2>
+      <div class="section-heading table-header">
+        <h2 class="section-title">Readings Log</h2>
         <input
           type="search"
           id="table-search"
           class="table-search"
-          placeholder="Search readings…"
+          placeholder="Search readings"
           aria-label="Search readings"
         />
       </div>
@@ -138,12 +156,12 @@
           <thead>
             <tr>
               <th scope="col">Timestamp</th>
-              <th scope="col">Temp (°C)</th>
-              <th scope="col">Humidity (%)</th>
+              <th scope="col">Temp</th>
+              <th scope="col">Humidity</th>
               <th scope="col">Light</th>
               <th scope="col">Sound</th>
-              <th scope="col">Fan</th>
-              <th scope="col">Light Act.</th>
+              <th scope="col">Heat</th>
+              <th scope="col">Brightness</th>
               <th scope="col">Alert</th>
             </tr>
           </thead>
@@ -153,13 +171,11 @@
         </table>
       </div>
     </section>
-
   </main>
 
   <footer class="footer">
-    <p>Smart Energy Monitoring &amp; Automation System — CS18a IoT · USM Group 4 · SRS v1.0</p>
+    <p>Smart Energy Monitoring and Automation System - CS18a IoT - USM Group 4</p>
   </footer>
 
-  <!-- Module entry point -->
 </body>
 </html>
